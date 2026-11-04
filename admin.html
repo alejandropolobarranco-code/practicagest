@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Panel de administración</title>
+
+    <link rel="stylesheet" href="css/estilos.css">
+
+    <script src="js/admin.js" defer></script>
+</head>
+
+<body>
+
+    <main>
+
+        <!-- Cabecera del panel -->
+        <header>
+            <h1>Panel de administración</h1>
+            <p>Gestión de prácticas, becarios y asignaciones.</p>
+        </header>
+
+        <!-- Información general -->
+        <section id="resumen">
+
+            <h2>Resumen general</h2>
+
+            <div>
+                <h3>Becarios</h3>
+                <p id="total-becarios">0</p>
+            </div>
+
+            <div>
+                <h3>Tareas</h3>
+                <p id="total-tareas">0</p>
+            </div>
+
+            <div>
+                <h3>Asignaciones</h3>
+                <p id="total-asignaciones">0</p>
+            </div>
+
+            <div>
+                <h3>Tareas completadas</h3>
+                <p id="total-completadas">0</p>
+            </div>
+
+        </section>
+
+        <!-- Navegación de administración -->
+        <section id="menu-administracion">
+
+            <h2>Administración</h2>
+
+            <nav>
+                <button type="button" id="btn-becarios">
+                    Gestionar becarios
+                </button>
+
+                <button type="button" id="btn-tareas">
+                    Gestionar tareas
+                </button>
+
+                <button type="button" id="btn-asignaciones">
+                    Gestionar asignaciones
+                </button>
+
+                <button type="button" id="btn-calendario">
+                    Calendario
+                </button>
+
+                <button type="button" id="btn-informes">
+                    Informes
+                </button>
+            </nav>
+
+        </section>
+
+        <!-- Zona donde mostraremos las diferentes secciones -->
+        <section id="contenido-administracion">
+
+            <h2>Bienvenido al panel</h2>
+
+            <p>
+                Selecciona una opción del menú para comenzar
+                a gestionar las prácticas.
+            </p>
+
+        </section>
+
+        <button type="button" id="cerrar-sesion">
+            Cerrar sesión
+        </button>
+        <!-- Footer -->
+        
+        <footer class="pie-institucional">
+            <div class="identidad-institucional">
+                <div class="espacio-logo" aria-label="Espacio reservado para el logotipo">
+                     LOGO
+                </div>
+                
+                 <div class="datos-institucionales">
+                    <strong>Ayuntamiento</strong>
+                    <span>Gestión de prácticas y becarios</span>
+                </div>
+            </div>
+
+        </footer>
+
+
+    </main>
+
+</body>
+
+</html>
