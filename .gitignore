@@ -1,0 +1,28 @@
+@'
+# Dependencias
+/backend/vendor/
+/frontend/node_modules/
+
+# Archivos generados
+/backend/var/
+/frontend/dist/
+
+# Configuración local y credenciales
+/backend/.env
+/backend/.env.local
+/backend/.env.*.local
+
+# Copias de seguridad
+*.bak
+*.backup
+
+# Scripts temporales de diagnóstico
+/backend/diagnostico_*.php
+
+# Archivos del sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+/backend/config/reference.php
+'@ | Set-Content -Encoding UTF8 .gitignore
