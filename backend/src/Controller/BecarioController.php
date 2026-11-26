@@ -99,12 +99,12 @@ public function crear(
         ], 400);
     }
 
-    $estadosValidos = ['activo', 'finalizado', 'pendiente', 'baja'];
+    $estadosValidos = ['activo', 'finalizado', 'pendiente', 'baja', 'suspendido'];
 
     if (!in_array($estado, $estadosValidos, true)) {
         return new JsonResponse([
             'success' => false,
-            'mensaje' => 'El estado debe ser activo, finalizado, pendiente o baja.'
+            'mensaje' => 'El estado debe ser activo, finalizado, pendiente, suspendido o baja.'
         ], 400);
     }
 
@@ -290,12 +290,12 @@ public function actualizar(
         ], 400);
     }
 
-    $estadosValidos = ['activo', 'finalizado', 'pendiente', 'baja'];
+    $estadosValidos = ['activo', 'finalizado', 'pendiente', 'baja', 'suspendido'];
 
     if (!in_array($estado, $estadosValidos, true)) {
         return new JsonResponse([
             'success' => false,
-            'mensaje' => 'El estado debe ser activo, finalizado, pendiente o baja.'
+            'mensaje' => 'El estado debe ser activo, finalizado, pendiente, suspendido o baja.'
         ], 400);
     }
     // Validar los campos opcionales.

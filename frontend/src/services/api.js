@@ -37,6 +37,19 @@ export const api = {
     logout: () => solicitar('/logout', {
         method: 'POST',
     }),
+
+    listarBecarios: () => solicitar('/becarios'),
+
+    crearBecario: (datos) => solicitar('/becarios', {
+        method: 'POST',
+        body: JSON.stringify(datos),
+    }),
+    
+    actualizarBecario: (id, datos) => solicitar(`/becarios/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(datos),
+    }),
+
     listarUsuarios: () => solicitar('/usuarios'),
 
     cambiarEstadoUsuario: (id, activo) => solicitar(`/usuarios/${id}/estado`, {
