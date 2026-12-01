@@ -85,8 +85,8 @@ function App() {
     setMensajeError('')
     setMensajeExito('')
 
-    if (passwordNueva.length < 10) {
-      setMensajeError('La nueva contraseña debe tener al menos 10 caracteres.')
+    if (passwordNueva.length < 8) {
+      setMensajeError('La nueva contraseña debe tener al menos 8 caracteres.')
       return
     }
 
@@ -343,7 +343,7 @@ function App() {
                   className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-[#B45662] focus:ring-4 focus:ring-[#B45662]/10"
                 />
                 <p className="mt-1 text-xs text-gray-500">
-                  Debe tener al menos 10 caracteres.
+                Debe tener al menos 8 caracteres e incluir una mayúscula, una minúscula, un número y un carácter especial.
                 </p>
               </div>
 

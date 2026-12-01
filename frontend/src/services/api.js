@@ -50,10 +50,42 @@ export const api = {
         body: JSON.stringify(datos),
     }),
 
+    listarTareas: () => solicitar('/tareas'),
+
+    crearTarea: (datos) => solicitar('/tareas', {
+        method: 'POST',
+        body: JSON.stringify(datos),
+    }),
+
+    actualizarTarea: (id, datos) => solicitar(`/tareas/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(datos),
+    }),
+
+    listarAsignaciones: () => solicitar('/asignaciones'),
+
+    crearAsignacion: (datos) => solicitar('/asignaciones', {
+        method: 'POST',
+        body: JSON.stringify(datos),
+    }),
+
+    actualizarAsignacion: (id, datos) => solicitar(`/asignaciones/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(datos),
+    }),
+
     listarUsuarios: () => solicitar('/usuarios'),
+
+    crearUsuario: (datos) => solicitar('/usuarios', {
+        method: 'POST',
+        body: JSON.stringify(datos),
+    }),
 
     cambiarEstadoUsuario: (id, activo) => solicitar(`/usuarios/${id}/estado`, {
         method: 'PATCH',
         body: JSON.stringify({ activo }),
+    }),
+    restablecerPasswordUsuario: (id) => solicitar(`/usuarios/${id}/restablecer-password`, {
+        method: 'POST',
     }),
 }

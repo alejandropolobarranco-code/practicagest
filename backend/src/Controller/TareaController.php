@@ -107,24 +107,32 @@ class TareaController
         ], 400);
     }
 
-    // Validar categoría.
-    if (
-        isset($datos['categoria']) &&
-        !is_string($datos['categoria'])
-    ) {
-        return new JsonResponse([
-            'success' => false,
-            'mensaje' => 'La categoría debe ser texto o null.',
-        ], 400);
-    }
+            // Validar categoría.
+        $categoria = is_string($datos['categoria'] ?? null)
+        ? trim($datos['categoria'])
+        : '';
 
-    if (
-        isset($datos['categoria']) &&
-        mb_strlen($datos['categoria']) > 50
-    ) {
+        $categoriasValidas = [
+        'Redes',
+        'Sistemas',
+        'Bases de datos',
+        'Desarrollo web',
+        'Soporte técnico',
+        'Comunicaciones',
+        'Hardware',
+        ];
+
+        if ($categoria === '') {
         return new JsonResponse([
             'success' => false,
-            'mensaje' => 'La categoría no puede superar los 50 caracteres.',
+            'mensaje' => 'La categoría es obligatoria.',
+        ], 400);
+        }
+
+        if (!in_array($categoria, $categoriasValidas, true)) {
+        return new JsonResponse([
+            'success' => false,
+            'mensaje' => 'La categoría seleccionada no es válida.',
         ], 400);
     }
 
@@ -133,7 +141,7 @@ class TareaController
         $tarea->setNombre($nombre);
         $tarea->setDescripcion($datos['descripcion'] ?? null);
         $tarea->setPrioridad($prioridad);
-        $tarea->setCategoria($datos['categoria'] ?? null);
+        $tarea->setCategoria($categoria);
 
         $entityManager->persist($tarea);
         $entityManager->flush();
@@ -211,30 +219,38 @@ class TareaController
     }
 
     // Validar categoría.
-    if (
-        isset($datos['categoria']) &&
-        !is_string($datos['categoria'])
-    ) {
-        return new JsonResponse([
-            'success' => false,
-            'mensaje' => 'La categoría debe ser texto o null.',
-        ], 400);
-    }
+        $categoria = is_string($datos['categoria'] ?? null)
+        ? trim($datos['categoria'])
+        : '';
 
-    if (
-        isset($datos['categoria']) &&
-        mb_strlen($datos['categoria']) > 50
-    ) {
+        $categoriasValidas = [
+        'Redes',
+        'Sistemas',
+        'Bases de datos',
+        'Desarrollo web',
+        'Soporte técnico',
+        'Comunicaciones',
+        'Hardware',
+        ];
+
+        if ($categoria === '') {
         return new JsonResponse([
             'success' => false,
-            'mensaje' => 'La categoría no puede superar los 50 caracteres.',
+            'mensaje' => 'La categoría es obligatoria.',
         ], 400);
-    }
+        }
+
+        if (!in_array($categoria, $categoriasValidas, true)) {
+        return new JsonResponse([
+            'success' => false,
+            'mensaje' => 'La categoría seleccionada no es válida.',
+        ], 400);
+        }
 
         $tarea->setNombre($nombre);
         $tarea->setDescripcion($datos['descripcion'] ?? null);
         $tarea->setPrioridad($prioridad);
-        $tarea->setCategoria($datos['categoria'] ?? null);
+        $tarea->setCategoria($categoria);
 
         $entityManager->flush();
 

@@ -62,10 +62,10 @@ class PasswordController extends AbstractController
             ], Response::HTTP_BAD_REQUEST);
         }
 
-        if (strlen($passwordNueva) < 10) {
+        if (strlen($passwordNueva) < 8) {
             return new JsonResponse([
                 'success' => false,
-                'mensaje' => 'La nueva contraseña debe tener al menos 10 caracteres.'
+                'mensaje' => 'La nueva contraseña debe tener al menos 8 caracteres.'
             ], Response::HTTP_BAD_REQUEST);
         }
 
