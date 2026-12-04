@@ -130,7 +130,7 @@ function BecarioForm({
 
                 <div>
                     <label className={labelClase}>
-                        Correo electrónico
+                        Correo electrónico {!initialData && '*'}
                     </label>
                     <input
                         type="email"
@@ -138,8 +138,14 @@ function BecarioForm({
                         value={datos.correo_electronico}
                         onChange={actualizarCampo}
                         maxLength={254}
+                        required={!initialData}
                         className={inputClase}
                     />
+                    {!initialData && (
+                        <p className="mt-1 text-xs text-gray-500">
+                            Se utilizará para crear la cuenta de acceso del becario.
+                        </p>
+                    )}
                 </div>
 
                 <div>

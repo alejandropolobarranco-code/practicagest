@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../../../services/api'
 import BecarioForm from '../../../components/admin/becarios/BecarioForm'
+import Paginacion from '../../../components/admin/Paginacion'
 
 function BecariosSection() {
     const [becarios, setBecarios] = useState([])
@@ -13,6 +14,11 @@ function BecariosSection() {
     const [becarioSeleccionado, setBecarioSeleccionado] = useState(null)
     const [guardando, setGuardando] = useState(false)
     const [errorFormulario, setErrorFormulario] = useState('')
+    const [credenciales, setCredenciales] = useState(null)
+    const [copiado, setCopiado] = useState(false)
+    const [incluirSinUsuario, setIncluirSinUsuario] = useState(false)
+    const [paginaActual, setPaginaActual] = useState(1)
+    const resultadosPorPagina = 10
 
     useEffect(() => {
         async function cargarBecarios() {
@@ -36,6 +42,8 @@ function BecariosSection() {
         try {
             setGuardando(true)
             setErrorFormulario('')
+            setCredenciales(null)
+            setCopiado(false)
     
             if (becarioSeleccionado) {
                 await api.actualizarBecario(
@@ -43,7 +51,15 @@ function BecariosSection() {
                     datos
                 )
             } else {
-                await api.crearBecario(datos)
+                const resultado = await api.crearBecario(datos)
+    
+                if (resultado?.credenciales) {
+                    setCredenciales({
+                        ...resultado.credenciales,
+                        nombre: datos.nombre,
+                        apellidos: datos.apellidos
+                    })
+                }
             }
     
             const datosActualizados = await api.listarBecarios()
@@ -51,12 +67,30 @@ function BecariosSection() {
     
             setMostrarFormulario(false)
             setBecarioSeleccionado(null)
+    
         } catch (error) {
             setErrorFormulario(
                 error.message || 'No se pudo guardar el becario.'
             )
         } finally {
             setGuardando(false)
+        }
+    }
+
+    async function copiarCredenciales() {
+        if (!credenciales) return
+    
+        const texto = [
+            `Usuario: ${credenciales.username}`,
+            `Correo: ${credenciales.correo_electronico}`,
+            `Contraseña temporal: ${credenciales.password_temporal}`
+        ].join('\n')
+    
+        try {
+            await navigator.clipboard.writeText(texto)
+            setCopiado(true)
+        } catch {
+            setCopiado(false)
         }
     }
     
@@ -76,7 +110,7 @@ function BecariosSection() {
         return becarios.filter((becario) => {
             const nombreCompleto =
                 `${becario.nombre} ${becario.apellidos}`.toLowerCase()
-
+    
             const coincideBusqueda =
                 nombreCompleto.includes(busqueda.toLowerCase()) ||
                 (becario.correo_electronico || '')
@@ -85,14 +119,45 @@ function BecariosSection() {
                 (becario.centro_educativo || '')
                     .toLowerCase()
                     .includes(busqueda.toLowerCase())
-
+    
             const coincideEstado =
                 filtroEstado === 'todos' ||
                 becario.estado === filtroEstado
-
-            return coincideBusqueda && coincideEstado
+    
+            const coincideCuenta =
+                incluirSinUsuario ||
+                (
+                    becario.tiene_usuario === true &&
+                    becario.usuario_activo === true
+                )
+    
+            return coincideBusqueda && coincideEstado && coincideCuenta
         })
-    }, [becarios, busqueda, filtroEstado])
+    }, [becarios, busqueda, filtroEstado, incluirSinUsuario])
+
+        const totalPaginas = Math.max(
+            1,
+            Math.ceil(becariosFiltrados.length / resultadosPorPagina)
+        )
+        
+        const becariosPaginados = useMemo(() => {
+            const inicio = (paginaActual - 1) * resultadosPorPagina
+        
+            return becariosFiltrados.slice(
+                inicio,
+                inicio + resultadosPorPagina
+            )
+        }, [becariosFiltrados, paginaActual])
+        
+        useEffect(() => {
+            setPaginaActual(1)
+        }, [busqueda, filtroEstado, incluirSinUsuario])
+        
+        useEffect(() => {
+            if (paginaActual > totalPaginas) {
+                setPaginaActual(totalPaginas)
+            }
+        }, [paginaActual, totalPaginas])
 
     function formatearFecha(fecha) {
         if (!fecha) return '—'
@@ -176,27 +241,39 @@ function BecariosSection() {
             </div>
 
             <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-                <div className="mb-5 flex flex-col gap-3 md:flex-row">
-                    <input
-                        type="text"
-                        value={busqueda}
-                        onChange={(e) => setBusqueda(e.target.value)}
-                        placeholder="Buscar por nombre, correo o centro..."
-                        className="min-w-0 flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none transition focus:border-[#B45662] focus:ring-2 focus:ring-[#B45662]/20"
-                    />
+            <div className="mb-5 flex flex-col gap-3">
+                    <div className="flex flex-col gap-3 md:flex-row">
+                        <input
+                            type="text"
+                            value={busqueda}
+                            onChange={(e) => setBusqueda(e.target.value)}
+                            placeholder="Buscar por nombre, correo o centro..."
+                            className="min-w-0 flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none transition focus:border-[#B45662] focus:ring-2 focus:ring-[#B45662]/20"
+                        />
 
-                    <select
-                        value={filtroEstado}
-                        onChange={(e) => setFiltroEstado(e.target.value)}
-                        className="rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#B45662]"
-                    >
-                        <option value="todos">Todos los estados</option>
-                        <option value="activo">Activos</option>
-                        <option value="pendiente">Pendientes</option>
-                        <option value="suspendido">Suspendidos</option>
-                        <option value="finalizado">Finalizados</option>
-                        <option value="baja">Baja</option>
-                    </select>
+                        <select
+                            value={filtroEstado}
+                            onChange={(e) => setFiltroEstado(e.target.value)}
+                            className="rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#B45662]"
+                        >
+                            <option value="todos">Todos los estados</option>
+                            <option value="activo">Activos</option>
+                            <option value="pendiente">Pendientes</option>
+                            <option value="suspendido">Suspendidos</option>
+                            <option value="finalizado">Finalizados</option>
+                            <option value="baja">Baja</option>
+                        </select>
+                    </div>
+
+                    <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-600">
+                        <input
+                            type="checkbox"
+                            checked={incluirSinUsuario}
+                            onChange={(e) => setIncluirSinUsuario(e.target.checked)}
+                            className="h-4 w-4 rounded border-gray-300 text-[#B45662] focus:ring-[#B45662]"
+                        />
+                        Incluir becarios con cuenta deshabilitada
+                    </label>
                 </div>
 
                 {cargando && (
@@ -217,66 +294,155 @@ function BecariosSection() {
                     </div>
                 )}
 
-                {!cargando && !error && becariosFiltrados.length > 0 && (
-                    <div className="overflow-x-auto">
-                        <table className="w-full min-w-[850px] text-left text-sm">
-                            <thead>
-                                <tr className="border-b border-gray-200 text-xs uppercase text-gray-500">
-                                    <th className="px-4 py-3 font-semibold">Becario</th>
-                                    <th className="px-4 py-3 font-semibold">Centro educativo</th>
-                                    <th className="px-4 py-3 font-semibold">Inicio</th>
-                                    <th className="px-4 py-3 font-semibold">Fin</th>
-                                    <th className="px-4 py-3 font-semibold">Estado</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-                                {becariosFiltrados.map((becario) => (
-                                    <tr
-                                        key={becario.id_becario}
-                                        onClick={() => {
-                                            setBecarioSeleccionado(becario)
-                                            setErrorFormulario('')
-                                            setMostrarFormulario(true)
-                                        }}
-                                        className="cursor-pointer border-b border-gray-100 transition hover:bg-gray-50"
-                                    >
-                                        <td className="px-4 py-4">
-                                            <p className="font-semibold text-[#343238]">
-                                                {becario.nombre} {becario.apellidos}
-                                            </p>
-                                            <p className="mt-1 text-xs text-gray-500">
-                                                {becario.correo_electronico || 'Sin correo'}
-                                            </p>
-                                        </td>
-
-                                        <td className="px-4 py-4 text-gray-600">
-                                            {becario.centro_educativo || '—'}
-                                        </td>
-
-                                        <td className="px-4 py-4 text-gray-600">
-                                            {formatearFecha(becario.fecha_inicio)}
-                                        </td>
-
-                                        <td className="px-4 py-4 text-gray-600">
-                                            {formatearFecha(becario.fecha_fin)}
-                                        </td>
-
-                                        <td className="px-4 py-4">
-                                            <span className={`inline-flex rounded-full px-3 py-1 text-xs font-medium capitalize ${obtenerColorEstado(becario.estado)}`}>
-                                                {becario.estado}
-                                            </span>
-                                        </td>
+{!cargando && !error && becariosFiltrados.length > 0 && (
+                    <>
+                        <div className="overflow-x-auto">
+                            <table className="w-full min-w-[850px] text-left text-sm">
+                                <thead>
+                                    <tr className="border-b border-gray-200 text-xs uppercase text-gray-500">
+                                        <th className="px-4 py-3 font-semibold">Becario</th>
+                                        <th className="px-4 py-3 font-semibold">Centro educativo</th>
+                                        <th className="px-4 py-3 font-semibold">Inicio</th>
+                                        <th className="px-4 py-3 font-semibold">Fin</th>
+                                        <th className="px-4 py-3 font-semibold">Estado</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                 )}
+                                </thead>
+
+                                <tbody>
+                                    {becariosPaginados.map((becario) => (
+                                        <tr
+                                            key={becario.id_becario}
+                                            onClick={() => {
+                                                setBecarioSeleccionado(becario)
+                                                setErrorFormulario('')
+                                                setMostrarFormulario(true)
+                                            }}
+                                            className="cursor-pointer border-b border-gray-100 transition hover:bg-gray-50"
+                                        >
+                                            <td className="px-4 py-4">
+                                                <p className="font-semibold text-[#343238]">
+                                                    {becario.nombre} {becario.apellidos}
+                                                </p>
+                                                <p className="mt-1 text-xs text-gray-500">
+                                                    {becario.correo_electronico || 'Sin correo'}
+                                                </p>
+                                            </td>
+
+                                            <td className="px-4 py-4 text-gray-600">
+                                                {becario.centro_educativo || '—'}
+                                            </td>
+
+                                            <td className="px-4 py-4 text-gray-600">
+                                                {formatearFecha(becario.fecha_inicio)}
+                                            </td>
+
+                                            <td className="px-4 py-4 text-gray-600">
+                                                {formatearFecha(becario.fecha_fin)}
+                                            </td>
+
+                                            <td className="px-4 py-4">
+                                                <span className={`inline-flex rounded-full px-3 py-1 text-xs font-medium capitalize ${obtenerColorEstado(becario.estado)}`}>
+                                                    {becario.estado}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <Paginacion
+                            paginaActual={paginaActual}
+                            totalPaginas={totalPaginas}
+                            totalResultados={becariosFiltrados.length}
+                            resultadosPorPagina={resultadosPorPagina}
+                            onCambiarPagina={setPaginaActual}
+                        />
+                                        </>
+                )}
+
             </div>
-            </>
-        )}
-    </section>
+        </>
+    )}
+
+{credenciales && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+                <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+                    <div className="mb-5">
+                        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-green-50 text-green-600">
+                            <span className="text-2xl">✓</span>
+                        </div>
+
+                        <h2 className="text-xl font-bold text-[#34465A]">
+                            Cuenta creada correctamente
+                        </h2>
+
+                        <p className="mt-2 text-sm text-gray-500">
+                            Se ha creado la cuenta de acceso de {credenciales.nombre} {credenciales.apellidos}.
+                            Guarda estas credenciales y facilítaselas al becario.
+                        </p>
+                    </div>
+
+                    <div className="space-y-3 rounded-xl border border-gray-200 bg-[#F5F3F3] p-4">
+                        <div>
+                            <p className="text-xs font-semibold uppercase text-gray-500">
+                                Nombre de usuario
+                            </p>
+                            <p className="mt-1 break-all font-semibold text-[#343238]">
+                                {credenciales.username}
+                            </p>
+                        </div>
+
+                        <div>
+                            <p className="text-xs font-semibold uppercase text-gray-500">
+                                Correo electrónico
+                            </p>
+                            <p className="mt-1 break-all text-sm text-[#343238]">
+                                {credenciales.correo_electronico}
+                            </p>
+                        </div>
+
+                        <div>
+                            <p className="text-xs font-semibold uppercase text-gray-500">
+                                Contraseña temporal
+                            </p>
+                            <p className="mt-1 break-all font-mono text-base font-semibold text-[#B45662]">
+                                {credenciales.password_temporal}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3">
+                        <p className="text-xs leading-relaxed text-amber-800">
+                            Esta contraseña solo se muestra ahora. El becario tendrá que cambiarla al iniciar sesión por primera vez.
+                        </p>
+                    </div>
+
+                    <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                        <button
+                            type="button"
+                            onClick={copiarCredenciales}
+                            className="flex-1 rounded-lg bg-[#B45662] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#9F4652]"
+                        >
+                            {copiado ? 'Credenciales copiadas' : 'Copiar credenciales'}
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setCredenciales(null)
+                                setCopiado(false)
+                            }}
+                            className="flex-1 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-600 transition hover:bg-gray-50"
+                        >
+                            Cerrar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        )}                                            
+
+        </section>
     )
 }
 
