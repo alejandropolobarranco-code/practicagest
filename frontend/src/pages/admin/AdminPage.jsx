@@ -20,7 +20,12 @@ function AdminPage({
   function mostrarContenido() {
     switch (seccionActiva) {
       case 'inicio':
-        return <DashboardSection usuario={usuario} />
+        return (
+          <DashboardSection
+              usuario={usuario}
+              onCambiarSeccion={setSeccionActiva}
+          />
+      )
 
         case 'becarios':
           return <BecariosSection />

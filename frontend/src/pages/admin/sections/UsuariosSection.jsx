@@ -1,7 +1,8 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect,useMemo, useState } from 'react'
 import { api } from '../../../services/api'
 import UsuarioForm from '../../../components/admin/usuarios/UsuarioForm'
+import Paginacion from '../../../components/admin/Paginacion'
 
 function UsuariosSection() {
     const [usuarios, setUsuarios] = useState([])
@@ -18,6 +19,8 @@ function UsuariosSection() {
     const [restableciendoId, setRestableciendoId] = useState(null)
     const [passwordTemporal, setPasswordTemporal] = useState('')
     const [usuarioPassword, setUsuarioPassword] = useState(null)
+    const [paginaActual, setPaginaActual] = useState(1)
+    const resultadosPorPagina = 10
 
     useEffect(() => {
         async function cargarUsuarios() {
@@ -155,6 +158,30 @@ function UsuariosSection() {
     
         return coincideBusqueda && coincideTipo && coincideEstado
     })
+
+    const totalPaginas = Math.max(
+        1,
+        Math.ceil(usuariosFiltrados.length / resultadosPorPagina)
+    )
+    
+    const usuariosPaginados = useMemo(() => {
+        const inicio = (paginaActual - 1) * resultadosPorPagina
+    
+        return usuariosFiltrados.slice(
+            inicio,
+            inicio + resultadosPorPagina
+        )
+    }, [usuariosFiltrados, paginaActual])
+    
+    useEffect(() => {
+        setPaginaActual(1)
+    }, [busqueda, filtroTipo, filtroEstado])
+    
+    useEffect(() => {
+        if (paginaActual > totalPaginas) {
+            setPaginaActual(totalPaginas)
+        }
+    }, [paginaActual, totalPaginas])
 
     return (
         <section>
@@ -369,7 +396,7 @@ function UsuariosSection() {
                             </thead>
 
                             <tbody className="divide-y divide-gray-100">
-                                {usuariosFiltrados.map((usuario) => (
+                                {usuariosPaginados.map((usuario) => (
                                     <tr key={usuario.id_usuario} className="hover:bg-gray-50">
                                         <td className="px-5 py-4 font-medium text-[#343238]">
                                             {usuario.username}
@@ -435,7 +462,17 @@ function UsuariosSection() {
                                 ))}
                             </tbody>
                         </table>
-                    </div>
+                        </div>
+                )}
+
+                {!cargando && !error && usuariosFiltrados.length > 0 && (
+                    <Paginacion
+                        paginaActual={paginaActual}
+                        totalPaginas={totalPaginas}
+                        totalResultados={usuariosFiltrados.length}
+                        resultadosPorPagina={resultadosPorPagina}
+                        onCambiarPagina={setPaginaActual}
+                    />
                 )}
             </div>
             </>

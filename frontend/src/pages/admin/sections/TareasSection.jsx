@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../../../services/api'
 import TareaForm from '../../../components/admin/tareas/TareaForm'
+import Paginacion from '../../../components/admin/Paginacion'
 
 function TareasSection() {
     const [tareas, setTareas] = useState([])
@@ -15,6 +16,8 @@ function TareasSection() {
     const [guardando, setGuardando] = useState(false)
     const [errorFormulario, setErrorFormulario] = useState('')
     const [mensajeExito, setMensajeExito] = useState('')
+    const [paginaActual, setPaginaActual] = useState(1)
+    const resultadosPorPagina = 10
 
     async function cargarTareas() {
         try {
@@ -99,6 +102,30 @@ function TareasSection() {
             return coincideBusqueda && coincidePrioridad && coincideCategoria
         })
     }, [tareas, busqueda, filtroPrioridad, filtroCategoria])
+
+    const totalPaginas = Math.max(
+        1,
+        Math.ceil(tareasFiltradas.length / resultadosPorPagina)
+    )
+    
+    const tareasPaginadas = useMemo(() => {
+        const inicio = (paginaActual - 1) * resultadosPorPagina
+    
+        return tareasFiltradas.slice(
+            inicio,
+            inicio + resultadosPorPagina
+        )
+    }, [tareasFiltradas, paginaActual])
+    
+    useEffect(() => {
+        setPaginaActual(1)
+    }, [busqueda, filtroPrioridad, filtroCategoria])
+    
+    useEffect(() => {
+        if (paginaActual > totalPaginas) {
+            setPaginaActual(totalPaginas)
+        }
+    }, [paginaActual, totalPaginas])
 
     function clasePrioridad(prioridad) {
         switch (prioridad) {
@@ -275,7 +302,7 @@ function TareasSection() {
                                     </thead>
 
                                     <tbody className="divide-y divide-gray-100">
-                                        {tareasFiltradas.map((tarea) => (
+                                        {tareasPaginadas.map((tarea) => (
                                             <tr
                                                 key={tarea.id_tarea}
                                                 className="transition hover:bg-gray-50"
@@ -315,7 +342,17 @@ function TareasSection() {
                                         ))}
                                     </tbody>
                                 </table>
-                            </div>
+                                </div>
+                        )}
+
+                        {!cargando && tareasFiltradas.length > 0 && (
+                            <Paginacion
+                                paginaActual={paginaActual}
+                                totalPaginas={totalPaginas}
+                                totalResultados={tareasFiltradas.length}
+                                resultadosPorPagina={resultadosPorPagina}
+                                onCambiarPagina={setPaginaActual}
+                            />
                         )}
                     </div>
                 </>
