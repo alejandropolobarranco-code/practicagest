@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Becario;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
@@ -554,6 +555,46 @@ if ($correo !== '' && !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
         'success' => true,
         'mensaje' => 'Becario actualizado correctamente.',
         'id_becario' => $becario->getIdBecario()
+    ]);
+}
+#[Route('/api/becario/mi-perfil', name: 'api_becario_mi_perfil', methods: ['GET'])]
+public function miPerfil(Security $security): JsonResponse
+{
+    // Obtener el usuario autenticado.
+    $usuario = $security->getUser();
+
+    // Comprobar que sea un becario y no un administrador.
+    if (!$usuario instanceof Usuario || $usuario->isEsAdmin()) {
+        return new JsonResponse([
+            'success' => false,
+            'mensaje' => 'No tienes permiso para consultar este perfil.',
+        ], 403);
+    }
+
+    // Obtener el becario asociado a la cuenta.
+    $becario = $usuario->getBecario();
+
+    if (!$becario) {
+        return new JsonResponse([
+            'success' => false,
+            'mensaje' => 'Tu usuario no tiene ningún becario asociado.',
+        ], 404);
+    }
+
+    // Devolver exclusivamente los datos del becario autenticado.
+    return new JsonResponse([
+        'id_becario' => $becario->getIdBecario(),
+        'nombre' => $becario->getNombre(),
+        'apellidos' => $becario->getApellidos(),
+        'correo_electronico' => $becario->getCorreoElectronico(),
+        'telefono' => $becario->getTelefono(),
+        'especialidad_cursada' => $becario->getEspecialidadCursada(),
+        'centro_educativo' => $becario->getCentroEducativo(),
+        'expectativas' => $becario->getExpectativas(),
+        'fecha_inicio' => $becario->getFechaInicio()?->format('Y-m-d'),
+        'fecha_fin' => $becario->getFechaFin()?->format('Y-m-d'),
+        'estado' => $becario->getEstado(),
+        'responsable' => $becario->getResponsable(),
     ]);
 }
 private function generarUsername(

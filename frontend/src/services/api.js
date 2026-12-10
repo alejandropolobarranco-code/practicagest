@@ -64,6 +64,20 @@ export const api = {
 
     listarAsignaciones: () => solicitar('/asignaciones'),
 
+    listarMisAsignaciones: () => solicitar('/becario/mis-asignaciones'),
+
+
+    actualizarEstadoMiAsignacion: (id, estado) => solicitar(
+        `/becario/mis-asignaciones/${id}/estado`,
+        {
+            method: 'PATCH',
+            body: JSON.stringify({ estado }),
+        }
+    ),
+
+
+    listarMiPerfil: () => solicitar('/becario/mi-perfil'),
+
     crearAsignacion: (datos) => solicitar('/asignaciones', {
         method: 'POST',
         body: JSON.stringify(datos),

@@ -36,8 +36,13 @@ security:
         - { path: ^/api/tareas/\d+$, roles: ROLE_USER, methods: [GET] }
         - { path: ^/api/tareas, roles: ROLE_ADMIN }
 
-        - { path: ^/api/asignaciones$, roles: ROLE_USER, methods: [GET] }
-        - { path: ^/api/asignaciones/\d+$, roles: ROLE_USER, methods: [GET, PUT] }
+        # Acceso personal del becario.
+        - { path: ^/api/becario/mis-asignaciones$, roles: ROLE_USER, methods: [GET] }
+        - { path: ^/api/becario/mi-perfil$, roles: ROLE_USER, methods: [GET] }
+
+        # Gestión general de asignaciones: exclusiva de Administración.
+        - { path: ^/api/asignaciones$, roles: ROLE_ADMIN, methods: [GET] }
+        - { path: ^/api/asignaciones/\d+$, roles: ROLE_ADMIN, methods: [GET, PUT] }
         - { path: ^/api/asignaciones, roles: ROLE_ADMIN }
 
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
